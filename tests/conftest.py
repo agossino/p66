@@ -6,12 +6,15 @@ import csv
 
 import pytest
 
-import exam2pdf
+
+@pytest.fixture
+def conf_contents_general():
+    return {"general": {"a text": "string", "b text": "999", "n copies": 1, "questions shuffle": False}}
 
 
 @pytest.fixture
-def conf_contents():
-    return {"general": {"a text": "string", "b text": "999", "n copies": 1, "questions shuffle": False}}
+def conf_contents_pdf():
+    return {"pdf": {"heading": "new heading"}}
 
 
 @pytest.fixture
@@ -30,20 +33,35 @@ def setup_dirs(monkeypatch, tmp_path):
 
 
 @pytest.fixture
-def setup_in_current(tmp_path, conf_contents, setup_dirs):
+def setup_in_current(tmp_path, conf_contents_general, setup_dirs):
     ini_file_path = tmp_path / "current/conf.ini"
     config = configparser.ConfigParser()
-    for section in conf_contents.keys():
-        config[section] = conf_contents[section]
+    for section in conf_contents_general.keys():
+        config[section] = conf_contents_general[section]
     with ini_file_path.open("w") as file_handle:
         config.write(file_handle)
 
     json_file_path = tmp_path / "current/conf.json"
     with json_file_path.open("w") as file_handle:
-        json.dump(conf_contents, file_handle)
+        json.dump(conf_contents_general, file_handle)
 
     yield
 
+
+@pytest.fixture
+def setup_in_home(tmp_path, conf_contents_pdf, setup_dirs):
+    ini_file_path = tmp_path / "home/conf.ini"
+    config = configparser.ConfigParser()
+    for section in conf_contents_pdf.keys():
+        config[section] = conf_contents_pdf[section]
+    with ini_file_path.open("w") as file_handle:
+        config.write(file_handle)
+
+    json_file_path = tmp_path / "home/conf.json"
+    with json_file_path.open("w") as file_handle:
+        json.dump(conf_contents_pdf, file_handle)
+
+    yield
 
 @pytest.fixture
 def save_pictures(tmp_path):
@@ -75,5 +93,19 @@ def exam_with_wrong_picture(tmp_path, save_pictures):
                          "image 1": "resources/not_existing.png",
                          "answer 2": "text",
                          "image 2": "resources/b.png"})
+
+    return csv_file
+
+
+@pytest.fixture
+def simple_exam(tmp_path, save_pictures):
+    csv_file = tmp_path / "exam.csv"
+    with csv_file.open("w") as fh:
+        fieldnames = ("question", "subject")
+        writer = csv.DictWriter(fh, fieldnames=fieldnames)
+
+        writer.writeheader()
+        writer.writerow({"question": "text",
+                         "subject": "math"})
 
     return csv_file

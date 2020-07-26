@@ -45,7 +45,7 @@ class ContentMix(MainWindow):
         """Get application parameters and show the main window.
         """
         self.app_conf_file: Path = app_conf_file
-        self._exam_default_param: Parameters = {
+        self._pdf_default_param: Parameters = {
             "csv heading keys": None,
             "exam file name": "Exam.pdf",
             "correction file name": "Checker.pdf",
@@ -101,11 +101,11 @@ multi choice questions, from a Comma Separated Value file."""
     def to_pdf(self, input_file: Path, output_folder: Path):
         exam = exam2pdf.Exam()
 
-        self._exam_default_param.update(self.parameters.get("exam", {}))
+        self._pdf_default_param.update(self.parameters.get("pdf", {}))
         self._DictReader_default_param.update(self.parameters.get("DictReader", {}))
 
-        if self._exam_default_param.get("csv heading keys", None) is not None:
-            exam.attribute_selector = self._exam_default_param[
+        if self._pdf_default_param.get("csv heading keys", None) is not None:
+            exam.attribute_selector = self._pdf_default_param[
                 "csv heading keys"
             ].split(",")
         try:
@@ -118,14 +118,14 @@ multi choice questions, from a Comma Separated Value file."""
 
         try:
             exam.print(
-                Path(self._exam_default_param["exam file name"]),
-                Path(self._exam_default_param["correction file name"]),
-                self._exam_default_param["answers shuffle"],
-                self._exam_default_param["questions shuffle"],
+                Path(self._pdf_default_param["exam file name"]),
+                Path(self._pdf_default_param["correction file name"]),
+                self._pdf_default_param["answers shuffle"],
+                self._pdf_default_param["questions shuffle"],
                 output_folder,
-                self._exam_default_param["n copies"],
-                self._exam_default_param["heading"],
-                self._exam_default_param["footer"],
+                self._pdf_default_param["n copies"],
+                self._pdf_default_param["heading"],
+                self._pdf_default_param["footer"],
             )
         except exam2pdf.Exam2pdfException as err:
             logging.critical("Exam printing failed: %s", err)
