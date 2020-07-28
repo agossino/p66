@@ -47,10 +47,11 @@ class ContentMix(MainWindow):
         self.app_conf_file: Path = app_conf_file
         self._pdf_default_param: Parameters = {
             "csv heading keys": None,
-            "exam file name": "Exam.pdf",
+            "exam file name": Path("Exam.pdf"),
             "correction file name": "Checker.pdf",
             "answers shuffle": True,
             "questions shuffle": False,
+            "destination": Path(),
             "n copies": 1,
             "heading": "",
             "footer": "",
@@ -91,23 +92,26 @@ multi choice questions, from a Comma Separated Value file."""
 
     def read_input_file(self):
         while True:
-            input_file, output_folder = self.enter_openfile()
-            if input_file and output_folder:
-                _thread.start_new_thread(self.to_pdf, (input_file, output_folder))
+            input_file, destination = self.enter_openfile()
+            if input_file and destination:
+                _thread.start_new_thread(self.to_pdf, (input_file, destination))
                 break
             source_dest_label = _("Select source file and destination folder")
             self.errorbox(source_dest_label)
 
-    def to_pdf(self, input_file: Path, output_folder: Path):
+    def to_pdf(self, input_file: Path, destination: Path):
         exam = exam2pdf.Exam()
 
         self._pdf_default_param.update(self.parameters.get("pdf", {}))
+        self._pdf_default_param["destination"] = destination
+        pdf_param = self.replace_char_in_keys(self._pdf_default_param)
+
         self._DictReader_default_param.update(self.parameters.get("DictReader", {}))
 
         if self._pdf_default_param.get("csv heading keys", None) is not None:
-            exam.attribute_selector = self._pdf_default_param[
-                "csv heading keys"
-            ].split(",")
+            exam.attribute_selector = self._pdf_default_param["csv heading keys"].split(
+                ","
+            )
         try:
             exam.from_csv(input_file, **self._DictReader_default_param)
         except exam2pdf.Exam2pdfException as err:
@@ -115,18 +119,10 @@ multi choice questions, from a Comma Separated Value file."""
             self.errorbox(err)
             raise
         exam.add_path_parent(input_file)
+        logging.warning("pdr_param %s", pdf_param)
 
         try:
-            exam.print(
-                Path(self._pdf_default_param["exam file name"]),
-                Path(self._pdf_default_param["correction file name"]),
-                self._pdf_default_param["answers shuffle"],
-                self._pdf_default_param["questions shuffle"],
-                output_folder,
-                self._pdf_default_param["n copies"],
-                self._pdf_default_param["heading"],
-                self._pdf_default_param["footer"],
-            )
+            exam.print(**pdf_param)
         except exam2pdf.Exam2pdfException as err:
             logging.critical("Exam printing failed: %s", err)
             self.errorbox(err)
@@ -164,6 +160,28 @@ multi choice questions, from a Comma Separated Value file."""
             logging.critical("Handbook opening failed: %s", err)
             self.errorbox(err)
             raise
+
+    @staticmethod
+    def replace_char_in_keys(
+        dictionary: Dict[str, Any], old: str = " ", new: str = "_"
+    ) -> Dict[str, Any]:
+        """Replace characters in the given dictionary keys.
+
+        Args:
+            dictionary: a dict with str typed keys.
+            old: the string to be replaced.
+            new: the replacement string.
+
+        Return:
+            A dict with the same value but different keys.
+
+        Raises:
+            AttributeError: if dictinary keys have not replace method.
+        """
+        output = {}
+        for key in dictionary:
+            output[key.replace(old, new)] = dictionary[key]
+        return output
 
 
 if __name__ == "__main__":

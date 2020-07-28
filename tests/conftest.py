@@ -13,7 +13,7 @@ def conf_contents_general():
 
 
 @pytest.fixture
-def conf_contents_pdf():
+def conf_contents_pdf(tmp_path):
     return {"pdf": {"heading": "new heading"}}
 
 
