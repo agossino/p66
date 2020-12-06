@@ -5,7 +5,9 @@ from typing import Dict, Any, Tuple, Callable
 
 
 class Parameter:
-    def __init__(self, integers: Tuple[str, ...] = (), booleans: Tuple[str, ...] = ()):
+    def __init__(
+        self, integers: Tuple[str, ...] = (), booleans: Tuple[str, ...] = ()
+    ):
         self._para = {}
         self._conf_ini = configparser.ConfigParser()
         self._get_data_type: Dict[Tuple[str], Callable] = {
