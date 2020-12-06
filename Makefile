@@ -11,8 +11,8 @@ clean:
 	python setup clean --all
 
 black:
-	black p66/
-	black tests/unit/
+	black -l 80 p66/
+	black -l 80 tests/
 
 build:
 	python setup.py sdist bdist_wheel

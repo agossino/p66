@@ -33,7 +33,9 @@ class GuiMixin:
         showerror(_("Not implemented"), _("Option not avilable"))
 
     def quit(self):
-        ans = self.question(_("Verify quit"), _("Are you sure you want to quit?"))
+        ans = self.question(
+            _("Verify quit"), _("Are you sure you want to quit?")
+        )
         if ans:
             Frame.quit(self)  # quit not recursive!
 
@@ -75,10 +77,16 @@ class GuiMixin:
         folder_label = _("destination folder")
         label_width = max(len(file_label), len(folder_label))
         file_selection = self._form_row(
-            win, label=file_label, open_function=self.select_openfile, width=label_width
+            win,
+            label=file_label,
+            open_function=self.select_openfile,
+            width=label_width,
         )
         folder_selection = self._form_row(
-            win, label=folder_label, open_function=self.select_folder, width=label_width
+            win,
+            label=folder_label,
+            open_function=self.select_folder,
+            width=label_width,
         )
         Button(win, text="OK", command=win.destroy).pack()
         # TODO addo Abort button
@@ -101,9 +109,13 @@ class GuiMixin:
             btn = Button(row, text=_("browse ..."))
             btn.pack(side=RIGHT)
             if not extend:
-                btn.config(command=lambda: var.set(open_function() or var.get()))
+                btn.config(
+                    command=lambda: var.set(open_function() or var.get())
+                )
             else:
-                btn.config(command=lambda: var.set(var.get() + " " + open_function()))
+                btn.config(
+                    command=lambda: var.set(var.get() + " " + open_function())
+                )
         return var
 
 

@@ -23,21 +23,23 @@ def test_load_from_ini_failed(setup_dirs):
     assert values == {}
 
 
-def test_load_from_ini(conf_contents_general, setup_in_current):
+def test_load_from_ini(conf_contents, setup_in_current):
     file_path = pathlib.Path("conf.ini")
 
-    param = parameter.Parameter(integers=("n copies",), booleans=("questions shuffle",))
+    param = parameter.Parameter(
+        integers=("n_copies",), booleans=("questions_shuffle",)
+    )
 
     param.load_from_ini(file_path)
 
-    assert param.dictionary == conf_contents_general
+    assert param.dictionary == conf_contents
 
 
-def test_load_from_json(conf_contents_general, setup_in_current):
+def test_load_from_json(conf_contents, setup_in_current):
     file_path = pathlib.Path("conf.json")
 
     param = parameter.Parameter()
 
     param.load_from_json(file_path)
 
-    assert param.dictionary == conf_contents_general
+    assert param.dictionary == conf_contents
