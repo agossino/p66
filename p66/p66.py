@@ -82,9 +82,6 @@ multi choice questions, from a Comma Separated Value file."""
     def read_input_file(self):
         input_file, destination = self.enter_openfile()
         if input_file.is_file() and destination.is_dir():
-            import logging
-
-            logging.warning("input file dest %s %s", input_file, destination)
             self.to_pdf(input_file, destination)
             # threading.Thread(target=self.to_pdf, args=(input_file, destination))
             return
