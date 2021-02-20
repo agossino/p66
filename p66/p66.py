@@ -6,7 +6,7 @@ from typing import Dict, Any
 
 import exam2pdf
 
-from p66.parameter import Parameter
+from p66.parameter import Parameter, ParameterException
 from p66.utility import set_i18n
 from p66.guimixin import MainWindow
 from p66 import __version__
@@ -36,18 +36,34 @@ def load_parameters(app_conf_file: Path) -> Parameters:
     param: Parameter = Parameter(
         integers=integer_options, booleans=boolean_options
     )
-    param.load_from_ini(app_conf_file)
-
-    return param.dictionary
+    try:
+        param.load_from_ini(app_conf_file)
+    except ParameterException:
+        return {}
+    else:
+        return param.dictionary
 
 
 class ContentMix(MainWindow):
+    """
+    This class manages the interface of the application. It reads configuration file and let the
+    user select questions file and destination folder.
+    Options groups are:
+    exam: load_sequence (Exam attribute);
+    pdf_exam: show_up, answers_shuffle, questions_shuffle (Exam attribute); exam_file_name (Exam.print_exam
+    arg); style, n_copies (Exam.print_exam kwarg); extra options delivered to ReportLab;
+    pdf_checker: check_file_name (Exam.print_checker arg); style (Exam print_checker kwarg); extra options
+    delivered to ReportLab;
+    DictReader: any arguments is delivered to csv.DictReader
+    """
+
     def __init__(self, app_conf_file: Path = Path("conf.ini")):
         """Get application parameters and show the main window.
         """
         self.app_conf_file: Path = app_conf_file
         self._DictReader_default_param: Parameters = {}
         self.parameters: Parameters = load_parameters(app_conf_file)
+
         MainWindow.__init__(self, Path(__file__).stem)
         self.geometry("500x500")
         welcome = _(
@@ -77,7 +93,8 @@ multi choice questions, from a Comma Separated Value file."""
         info.add_command(label=version_label, command=self.show_version)
         menu.add_cascade(label=help_label, menu=info)
 
-        self._info_label = _("Info")
+        if self.parameters == {}:
+            self.infobox(_("Caution"), _("No parameter loaded!"))
 
     def read_input_file(self):
         input_file, destination = self.enter_openfile()
@@ -90,52 +107,76 @@ multi choice questions, from a Comma Separated Value file."""
         self.errorbox(source_dest_label)
 
     def to_pdf(self, input_file: Path, destination: Path):
+        """
+        Save the given questions file in pdf
+
+        Exam is saved in a pdf file in the destination folder. Options are got from ini file,
+        already read.
+
+        Args:
+            input_file: questions file in csv format; image path in the csv file
+            are relative to this file location
+            destination: destination folder for the pdf file
+
+        Return:
+            None
+        """
         exam = exam2pdf.Exam()
 
+        exam_parameters = self.parameters.get("exam", {})
         pdf_exam_parameters = self.parameters.get("pdf_exam", {})
         pdf_checker_parameter = self.parameters.get("pdf_checker", {})
-        exam_parameters = self.parameters.get("exam", {})
-        dictreader_parameters = self.parameters.get("DictReader", {})
+        csv_parameters = self.parameters.get("DictReader", {})
 
         sequence = exam_parameters.get("load_sequence")
         exam.load_sequence = () if sequence is None else sequence.split(",")
 
-        show_up = pdf_exam_parameters.get("show_up")
+        pdf_exam_additional_params = pdf_exam_parameters.copy()
+
+        show_up = pdf_exam_additional_params.pop("show_up", None)
         if show_up is not None:
             exam.show_up = show_up.split()
-        exam.print_shuffled_answers = pdf_exam_parameters.pop(
+        exam.print_shuffled_answers = pdf_exam_additional_params.pop(
             "answers_shuffle", True
         )
-        exam.print_shuffled_questions = pdf_exam_parameters.pop(
+
+        exam.print_shuffled_questions = pdf_exam_additional_params.pop(
             "questions_shuffle", False
         )
 
         try:
-            exam.from_csv(input_file, **dictreader_parameters)
+            exam.from_csv(input_file, **csv_parameters)
         except exam2pdf.Exam2pdfException as err:
             logging.critical("Exam reading from csv failed: %s", err)
             self.errorbox(err)
             raise
 
-        exam_file_name = destination / pdf_exam_parameters.pop(
+        # exam_file_name = destination / pdf_exam_parameters.pop(
+        #     "exam_file_name", EXAM_PDF_FILE
+        # )
+        exam_file_name = destination / pdf_exam_additional_params.pop(
             "exam_file_name", EXAM_PDF_FILE
         )
-        checker_file_name = destination / pdf_exam_parameters.pop(
-            "checker_file_name", CHECKER_PDF_FILE
-        )
+
+        # checker_file_name = destination / pdf_exam_parameters.pop(
+        #     "checker_file_name", CHECKER_PDF_FILE
+        # )
 
         try:
-            exam.print_exam(exam_file_name, **pdf_exam_parameters)
+            exam.print_exam(exam_file_name, **pdf_exam_additional_params)
         except exam2pdf.Exam2pdfException as err:
             logging.critical("Exam printing failed: %s", err)
             self.errorbox(err)
             raise
 
-        checker_style = pdf_checker_parameter.pop("style", "checker")
+        pdf_checker_additional_params = pdf_checker_parameter.copy()
+        checker_file_name = destination / pdf_checker_additional_params.pop(
+            "checker_file_name", CHECKER_PDF_FILE
+        )
 
         try:
             exam.print_checker(
-                checker_file_name, style=checker_style, **pdf_checker_parameter
+                checker_file_name, **pdf_checker_additional_params
             )
         except exam2pdf.Exam2pdfException as err:
             logging.critical("Checker printing failed: %s", err)
@@ -143,14 +184,19 @@ multi choice questions, from a Comma Separated Value file."""
             raise
 
         conv_done_label = _("Conversion done")
-        self.infobox(self._info_label, conv_done_label)
+        title = _("Information")
+        self.infobox(title, conv_done_label)
 
     def reload_params(self) -> None:
-        self.parameters = load_parameters(self.app_conf_file)
-        message = _("Configuration file read")
-        here = Path().cwd()
-        label = f"{message}: {here / self.app_conf_file}"
-        self.infobox(self._info_label, label)
+        app_config_file = self.get_app_config_file()
+        self.parameters = load_parameters(app_config_file)
+        if self.parameters != {}:
+            message = _("Configuration file read")
+            label = f"{message}: {app_config_file}"
+            title = _("Information")
+            self.infobox(title, label)
+        else:
+            self.infobox(_("Caution"), _("No parameter loaded!"))
 
     def show_version(self) -> None:
         """Show application version

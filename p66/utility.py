@@ -8,4 +8,3 @@ def set_i18n():
 
     trans = gettext.translation("p66", localedir=locale, languages=["it"])
     return trans
-

@@ -4,6 +4,10 @@ import pathlib
 from typing import Dict, Any, Tuple, Callable
 
 
+class ParameterException(Exception):
+    pass
+
+
 class Parameter:
     def __init__(
         self, integers: Tuple[str, ...] = (), booleans: Tuple[str, ...] = ()
@@ -29,7 +33,10 @@ class Parameter:
             str(home_path.joinpath(file_path.name)),
         )
 
-        self._conf_ini.read(files)
+        try:
+            self._conf_ini.read(files)
+        except configparser.Error:
+            raise ParameterException("Invalid Parameter")
 
         for section in self._conf_ini.sections():
             self._para.update({section: {}})

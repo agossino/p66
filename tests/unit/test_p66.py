@@ -14,7 +14,7 @@ def test_contentmix_no_ini_file():
     assert True
 
 
-def test_contentmix_parameter(conf_contents, setup_in_current):
+def test_contentmix_parameter(empty_contents, setup_in_current):
     """GIVEN ContentMix call with conf.ini
     THEN parameters are set
     """
@@ -22,20 +22,60 @@ def test_contentmix_parameter(conf_contents, setup_in_current):
 
     cont = p66.ContentMix(file_path)
 
-    assert cont.parameters == conf_contents
+    assert cont.parameters == empty_contents
 
 
-def test_parameter_delivery_exam(
-    tmp_path, conf_contents, setup_in_home, simple_exam_csv_file, monkeypatch
+def test_parameter_delivery_default_exam(
+    tmp_path, empty_contents, setup_in_home, simple_exam_csv_file, monkeypatch
 ):
     """GIVEN a configuration ini file
     WHEN to_pdf is called
-    THEN Exam.print_exam is called with destination exam file as argument
+    THEN Exam.print_exam is called with default destination exam file as argument
     AND pdf section as keyword argument
     """
 
     class MonkeyWin(p66.ContentMix):  # monkey info window
-        def infobox(self, title, text, *args):
+        def infobox(self, title, text):
+            pass
+
+    class Monkey:
+        args = tuple()
+        kwargs = {}
+
+        def print_exam(self, *args, **kwargs):
+            Monkey.args = args
+            Monkey.kwargs = kwargs
+            pass
+
+        def print_checker(self, *args, **kwargs):
+            pass
+
+    monkeypatch.setattr(p66, "ContentMix", MonkeyWin)
+    monkeypatch.setattr(exam2pdf.Exam, "print_exam", Monkey.print_exam)
+    monkeypatch.setattr(exam2pdf.Exam, "print_checker", Monkey.print_checker)
+
+    cont = p66.ContentMix()
+    cont.to_pdf(simple_exam_csv_file, tmp_path)
+
+    assert Monkey.args[0] == tmp_path / p66.EXAM_PDF_FILE
+    assert Monkey.kwargs == empty_contents["pdf_exam"]
+
+
+def test_parameter_delivery_exam(
+    tmp_path,
+    filename_contents,
+    setup_in_current_with_name,
+    simple_exam_csv_file,
+    monkeypatch,
+):
+    """GIVEN a configuration ini file
+    WHEN to_pdf is called
+    THEN Exam.print_exam is called with destination exam file as argument
+    AND pdf section as keyword argument with n_copies correctly casted
+    """
+
+    class MonkeyWin(p66.ContentMix):  # monkey info window
+        def infobox(self, title, text):
             pass
 
     class Monkey:
@@ -57,16 +97,19 @@ def test_parameter_delivery_exam(
     cont = p66.ContentMix()
     cont.to_pdf(simple_exam_csv_file, tmp_path)
 
-    assert Monkey.args[0] == tmp_path / p66.EXAM_PDF_FILE
-    assert Monkey.kwargs == conf_contents["pdf_exam"]
+    assert Monkey.args[0] == tmp_path / "exam_file_name.pdf"
+
+    del filename_contents["pdf_exam"]["exam_file_name"]
+    del filename_contents["pdf_exam"]["questions_shuffle"]
+    assert Monkey.kwargs == filename_contents["pdf_exam"]
 
 
-def test_parameter_delivery_checker(
-    tmp_path, conf_contents, setup_in_home, simple_exam_csv_file, monkeypatch
+def test_parameter_delivery_default_checker(
+    tmp_path, empty_contents, setup_in_home, simple_exam_csv_file, monkeypatch
 ):
     """GIVEN a configuration ini file
     WHEN to_pdf is called
-    THEN Exam.print_checker is called with destination exam file as argument
+    THEN Exam.print_checker is called with default destination checker file as argument
     AND pdf section as keyword argument
     """
 
@@ -94,11 +137,91 @@ def test_parameter_delivery_checker(
     cont.to_pdf(simple_exam_csv_file, tmp_path)
 
     assert Monkey.args[0] == tmp_path / p66.CHECKER_PDF_FILE
-    assert Monkey.kwargs == conf_contents.get("pdf_checker", {})
+    assert Monkey.kwargs == empty_contents["pdf_checker"]
+
+
+def test_parameter_delivery_checker(
+    tmp_path,
+    filename_contents,
+    setup_in_current_with_name,
+    simple_exam_csv_file,
+    monkeypatch,
+):
+    """GIVEN a configuration ini file
+    WHEN to_pdf is called
+    THEN Exam.print_checker is called with destination checker file as argument
+    AND pdf section as keyword argument
+    """
+
+    class MonkeyWin(p66.ContentMix):  # monkey info window
+        def infobox(self, title, text, *args):
+            pass
+
+    class Monkey:
+        args = tuple()
+        kwargs = {}
+
+        def print_checker(self, *args, **kwargs):
+            Monkey.args = args
+            Monkey.kwargs = kwargs
+            pass
+
+        def print_exam(self, *args, **kwargs):
+            pass
+
+    monkeypatch.setattr(p66, "ContentMix", MonkeyWin)
+    monkeypatch.setattr(exam2pdf.Exam, "print_checker", Monkey.print_checker)
+    monkeypatch.setattr(exam2pdf.Exam, "print_exam", Monkey.print_exam)
+
+    cont = p66.ContentMix()
+    cont.to_pdf(simple_exam_csv_file, tmp_path)
+
+    assert Monkey.args[0] == tmp_path / "checker_file_name.pdf"
+
+    del filename_contents["pdf_checker"]["checker_file_name"]
+    assert Monkey.kwargs == filename_contents["pdf_checker"]
+
+
+@pytest.mark.skip(
+    reason="load_sequence is not set in MonkeyExam, but additional_contents is read"
+)
+def test_parameter_delivery_additional(
+    tmp_path,
+    additional_contents,
+    setup_in_home_with_additional,
+    simple_exam_csv_file,
+    monkeypatch,
+):
+    """GIVEN a configuration ini file
+    WHEN to_pdf is called
+    THEN Exam.print_exam is called additional parameter are managed
+    """
+
+    class MonkeyWin(p66.ContentMix):  # monkey info window
+        def infobox(self, title, text):
+            pass
+
+    class MonkeyExam:
+        def from_csv(self, *args, **kwargs):
+            pass
+
+        def print_exam(self, *args, **kwargs):
+            pass
+
+        def print_checker(self, *args, **kwargs):
+            pass
+
+    monkeypatch.setattr(p66, "ContentMix", MonkeyWin)
+    monkeypatch.setattr(exam2pdf, "Exam", MonkeyExam)
+
+    cont = p66.ContentMix()
+    cont.to_pdf(simple_exam_csv_file, tmp_path)
+
+    assert MonkeyExam.load_sequence == ["third", "second", "first"]
 
 
 def test_parameter_delivery_csv(
-    tmp_path, conf_contents, setup_in_home, simple_exam_csv_file, monkeypatch
+    tmp_path, empty_contents, setup_in_home, simple_exam_csv_file, monkeypatch
 ):
     """GIVEN a configuration ini file
     WHEN to_pdf is called
@@ -134,7 +257,7 @@ def test_parameter_delivery_csv(
     cont.to_pdf(simple_exam_csv_file, tmp_path)
 
     assert Monkey.args[0] == tmp_path / simple_exam_csv_file
-    assert Monkey.kwargs == conf_contents["DictReader"]
+    assert Monkey.kwargs == empty_contents["DictReader"]
 
 
 def test_contentmix_no_cvs_file(tmp_path, monkeypatch):
@@ -145,6 +268,9 @@ def test_contentmix_no_cvs_file(tmp_path, monkeypatch):
 
     class MonkeyWin(p66.ContentMix):
         def errorbox(self, _):
+            pass
+
+        def infobox(self, title, text):
             pass
 
     monkeypatch.setattr(p66, "ContentMix", MonkeyWin)
@@ -164,6 +290,9 @@ def test_contentmix_cvs_image_not_found(
 
     class MonkeyWin(p66.ContentMix):
         def errorbox(self, _):
+            pass
+
+        def infobox(self, title, text):
             pass
 
     monkeypatch.setattr(p66, "ContentMix", MonkeyWin)

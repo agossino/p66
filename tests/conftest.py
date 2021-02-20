@@ -8,17 +8,34 @@ import pytest
 
 
 @pytest.fixture
-def conf_contents(tmp_path):
+def empty_contents(tmp_path):
     return {
-        "pdf_exam": {"style": "my style"},
-        "pdf_checker": {"style": "checker"},
-        "exam": {
-            "a text": "string",
-            "b text": "999",
-            "n_copies": 1,
+        "exam": {"a_text": "string", "b_text": "999"},
+        "pdf_exam": {"c_text": "home"},
+        "pdf_checker": {"d_text": "house"},
+        "DictReader": {"delimiter": "0"},
+    }
+
+
+@pytest.fixture
+def filename_contents():
+    return {
+        "exam": {"a_text": "string", "b_text": "999"},
+        "pdf_exam": {
+            "exam_file_name": "exam_file_name.pdf",
+            "n_copies": 3,
             "questions_shuffle": False,
         },
-        "DictReader": {"delimiter": ";"},
+        "pdf_checker": {"checker_file_name": "checker_file_name.pdf"},
+        "DictReader": {"delimiter": "0"},
+    }
+
+
+@pytest.fixture
+def additional_contents():
+    return {
+        "exam": {"load_sequence": "third second first", "b_text": "999"},
+        "pdf_exam": {"show_up": "home"},
     }
 
 
@@ -38,33 +55,65 @@ def setup_dirs(monkeypatch, tmp_path):
 
 
 @pytest.fixture
-def setup_in_current(tmp_path, conf_contents, setup_dirs):
+def setup_in_current(tmp_path, empty_contents, setup_dirs):
     ini_file_path = tmp_path / "current/conf.ini"
     config = configparser.ConfigParser()
-    for section in conf_contents.keys():
-        config[section] = conf_contents[section]
+    for section in empty_contents.keys():
+        config[section] = empty_contents[section]
     with ini_file_path.open("w") as file_handle:
         config.write(file_handle)
 
     json_file_path = tmp_path / "current/conf.json"
     with json_file_path.open("w") as file_handle:
-        json.dump(conf_contents, file_handle)
+        json.dump(empty_contents, file_handle)
 
     yield
 
 
 @pytest.fixture
-def setup_in_home(tmp_path, conf_contents, setup_dirs):
+def setup_in_home(tmp_path, empty_contents, setup_dirs):
     ini_file_path = tmp_path / "home/conf.ini"
     config = configparser.ConfigParser()
-    for section in conf_contents.keys():
-        config[section] = conf_contents[section]
+    for section in empty_contents.keys():
+        config[section] = empty_contents[section]
     with ini_file_path.open("w") as file_handle:
         config.write(file_handle)
 
     json_file_path = tmp_path / "home/conf.json"
     with json_file_path.open("w") as file_handle:
-        json.dump(conf_contents, file_handle)
+        json.dump(empty_contents, file_handle)
+
+    yield
+
+
+@pytest.fixture
+def setup_in_current_with_name(tmp_path, filename_contents, setup_dirs):
+    ini_file_path = tmp_path / "current/conf.ini"
+    config = configparser.ConfigParser()
+    for section in filename_contents.keys():
+        config[section] = filename_contents[section]
+    with ini_file_path.open("w") as file_handle:
+        config.write(file_handle)
+
+    json_file_path = tmp_path / "current/conf.json"
+    with json_file_path.open("w") as file_handle:
+        json.dump(filename_contents, file_handle)
+
+    yield
+
+
+@pytest.fixture
+def setup_in_home_with_additional(tmp_path, additional_contents, setup_dirs):
+    ini_file_path = tmp_path / "home/conf.ini"
+    config = configparser.ConfigParser()
+    for section in additional_contents.keys():
+        config[section] = additional_contents[section]
+    with ini_file_path.open("w") as file_handle:
+        config.write(file_handle)
+
+    json_file_path = tmp_path / "home/conf.json"
+    with json_file_path.open("w") as file_handle:
+        json.dump(additional_contents, file_handle)
 
     yield
 

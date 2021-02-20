@@ -20,8 +20,8 @@ _ = set_i18n().gettext
 
 
 class GuiMixin:
-    def infobox(self, title, text, *args):
-        return showinfo(title, text)
+    def infobox(self, title, text):
+        showinfo(title, text)
 
     def errorbox(self, text):
         showerror(_("Error!"), text)
@@ -94,6 +94,25 @@ class GuiMixin:
         win.focus_set()  # go modal: mouse grab, keyboard focus, wait
         win.wait_window()  # wait till destroy; else returns now
         return Path(file_selection.get()), Path(folder_selection.get())
+
+    def get_app_config_file(self) -> Path:
+        win = Toplevel()
+        win.title(_("Select app configuration file"))
+        file_label = _("app configuration INI file")
+
+        file_selection = self._form_row(
+            win,
+            label=_("app configuration INI file"),
+            open_function=self.select_openfile,
+            width=len(file_label),
+        )
+
+        Button(win, text="OK", command=win.destroy).pack()
+        # TODO addo Abort button
+        win.grab_set()
+        win.focus_set()  # go modal: mouse grab, keyboard focus, wait
+        win.wait_window()  # wait till destroy; else returns now
+        return Path(file_selection.get())
 
     def _form_row(
         self, parent, label, open_function, width=15, browse=True, extend=False
