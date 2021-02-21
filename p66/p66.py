@@ -18,6 +18,18 @@ _ = set_i18n().gettext
 EXAM_PDF_FILE = "Exam.pdf"
 CHECKER_PDF_FILE = "Checker.pdf"
 
+APP_NAME = Path(__file__).stem
+LOGGER = logging.getLogger(APP_NAME)
+LOGGER.setLevel(logging.DEBUG)
+fh = logging.FileHandler(APP_NAME + ".log")
+formatter = logging.Formatter(
+    "%(asctime)s %(name)s %(levelname)s %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+fh.setFormatter(formatter)
+LOGGER.addHandler(fh)
+LOGGER.info(f"{APP_NAME} version {__version__} started")
+
 
 def main():
     """Reads parameter and start loop.
@@ -147,7 +159,7 @@ multi choice questions, from a Comma Separated Value file."""
         try:
             exam.from_csv(input_file, **csv_parameters)
         except exam2pdf.Exam2pdfException as err:
-            logging.critical("Exam reading from csv failed: %s", err)
+            LOGGER.critical("Exam reading from csv failed: %s", err)
             self.errorbox(err)
             raise
 
@@ -165,7 +177,7 @@ multi choice questions, from a Comma Separated Value file."""
         try:
             exam.print_exam(exam_file_name, **pdf_exam_additional_params)
         except exam2pdf.Exam2pdfException as err:
-            logging.critical("Exam printing failed: %s", err)
+            LOGGER.critical("Exam printing failed: %s", err)
             self.errorbox(err)
             raise
 
@@ -179,7 +191,7 @@ multi choice questions, from a Comma Separated Value file."""
                 checker_file_name, **pdf_checker_additional_params
             )
         except exam2pdf.Exam2pdfException as err:
-            logging.critical("Checker printing failed: %s", err)
+            LOGGER.critical("Checker printing failed: %s", err)
             self.errorbox(err)
             raise
 
@@ -217,7 +229,7 @@ multi choice questions, from a Comma Separated Value file."""
         try:
             self.handbook(str(script_path.joinpath(help_file_name)))
         except Exception as err:
-            logging.critical("Handbook opening failed: %s", err)
+            LOGGER.critical("Handbook opening failed: %s", err)
             self.errorbox(err)
             raise
 
