@@ -20,8 +20,8 @@ _ = set_i18n().gettext
 
 
 class GuiMixin:
-    def infobox(self, title, text, *args):
-        return showinfo(title, text)
+    def infobox(self, title, text):
+        showinfo(title, text)
 
     def errorbox(self, text):
         showerror(_("Error!"), text)
@@ -33,7 +33,9 @@ class GuiMixin:
         showerror(_("Not implemented"), _("Option not avilable"))
 
     def quit(self):
-        ans = self.question(_("Verify quit"), _("Are you sure you want to quit?"))
+        ans = self.question(
+            _("Verify quit"), _("Are you sure you want to quit?")
+        )
         if ans:
             Frame.quit(self)  # quit not recursive!
 
@@ -75,10 +77,16 @@ class GuiMixin:
         folder_label = _("destination folder")
         label_width = max(len(file_label), len(folder_label))
         file_selection = self._form_row(
-            win, label=file_label, open_function=self.select_openfile, width=label_width
+            win,
+            label=file_label,
+            open_function=self.select_openfile,
+            width=label_width,
         )
         folder_selection = self._form_row(
-            win, label=folder_label, open_function=self.select_folder, width=label_width
+            win,
+            label=folder_label,
+            open_function=self.select_folder,
+            width=label_width,
         )
         Button(win, text="OK", command=win.destroy).pack()
         # TODO addo Abort button
@@ -86,6 +94,25 @@ class GuiMixin:
         win.focus_set()  # go modal: mouse grab, keyboard focus, wait
         win.wait_window()  # wait till destroy; else returns now
         return Path(file_selection.get()), Path(folder_selection.get())
+
+    def get_app_config_file(self) -> Path:
+        win = Toplevel()
+        win.title(_("Select app configuration file"))
+        file_label = _("app configuration INI file")
+
+        file_selection = self._form_row(
+            win,
+            label=_("app configuration INI file"),
+            open_function=self.select_openfile,
+            width=len(file_label),
+        )
+
+        Button(win, text="OK", command=win.destroy).pack()
+        # TODO addo Abort button
+        win.grab_set()
+        win.focus_set()  # go modal: mouse grab, keyboard focus, wait
+        win.wait_window()  # wait till destroy; else returns now
+        return Path(file_selection.get())
 
     def _form_row(
         self, parent, label, open_function, width=15, browse=True, extend=False
@@ -101,9 +128,13 @@ class GuiMixin:
             btn = Button(row, text=_("browse ..."))
             btn.pack(side=RIGHT)
             if not extend:
-                btn.config(command=lambda: var.set(open_function() or var.get()))
+                btn.config(
+                    command=lambda: var.set(open_function() or var.get())
+                )
             else:
-                btn.config(command=lambda: var.set(var.get() + " " + open_function()))
+                btn.config(
+                    command=lambda: var.set(var.get() + " " + open_function())
+                )
         return var
 
 

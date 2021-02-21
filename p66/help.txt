@@ -3,18 +3,18 @@ Questo programma genera dei questionari con delle domande a scelta multipla, del
 A Sidney.
 B Roma.
 C L'Italia non ha capitale.
-D Morterone.
+D Borgo Sereno.
 
 I file generati sono in PDF. Ogni quesito è numerato partendo da uno. Ogni risposta è preceduta da una lettera maiuscola, partendo da A. Ogni pagina è numerata ed è anche indicato il numero totale di pagine.
 
 Per ottenere il questionario, bisogna fornire un file di testo in formato Comma Separated Value. Questo è un file di testo con dei campi separati, di solito, da una virgola. Il separatore è modificabile tra punto e virgola, tabulazione ecc. La prima riga di testo deve contenere l'intestazione. Ovvero le etichette dei campi che seguiranno nelle righe successive. I nomi, obbligatori, sono nell'ordine:
 il soggetto o materia (questo campo rappresenta l'argomento del quesito);
 il testo della domanda;
-l'eventuale immagine collegata alla domanda;
+l'eventuale percorso dell'immagine collegata alla domanda, ad esempio /users/ago/colosseo.jpeg;
 il livello della domanda in forma numerica;
 la risposta corretta;
 il percorso dell'immagine collegata alla risposta corretta;
-le risposte alternative seguite dal corrispondente percorso dell'immagine.
+le risposte alternative seguite dal corrispondente percorso dell'immagine (in campi immgine possono essere lasciati in bianco).
 
 L'eventuale file immagine deve stare nella stessa cartella del file delle domande. Se è in una cartella diversa deve essere indicato il percorso relativamente a questa cartella.
 
