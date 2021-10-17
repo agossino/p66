@@ -10,6 +10,8 @@ import glob
 from pathlib import Path
 from typing import Tuple
 
+
+from tkinter import *
 import tkinter.scrolledtext as tk_st
 from tkinter.messagebox import *
 from tkinter.filedialog import *
@@ -30,7 +32,7 @@ class GuiMixin:
         return askyesno(title, text)  # return True or False
 
     def notdone(self):
-        showerror(_("Not implemented"), _("Option not avilable"))
+        showerror(_("Not implemented"), _("Option not available"))
 
     def quit(self):
         ans = self.question(
@@ -52,7 +54,7 @@ class GuiMixin:
     def select_savefile(self, file="", dir="."):
         return asksaveasfilename(initialfile=file, initialdir=dir)
 
-    def select_folder(self, title=_("Select a folder"), initialdir=os.getcwd()):
+    def select_folder(self, title=_("Select a folder"), initialdir=Path.cwd()):
         return askdirectory(title=title, initialdir=initialdir)
 
     def clone(self, args=()):  # optional constructor args
@@ -89,7 +91,7 @@ class GuiMixin:
             width=label_width,
         )
         Button(win, text="OK", command=win.destroy).pack()
-        # TODO addo Abort button
+        # TODO add Abort button
         win.grab_set()
         win.focus_set()  # go modal: mouse grab, keyboard focus, wait
         win.wait_window()  # wait till destroy; else returns now
@@ -108,7 +110,7 @@ class GuiMixin:
         )
 
         Button(win, text="OK", command=win.destroy).pack()
-        # TODO addo Abort button
+        # TODO add Abort button
         win.grab_set()
         win.focus_set()  # go modal: mouse grab, keyboard focus, wait
         win.wait_window()  # wait till destroy; else returns now
@@ -186,9 +188,9 @@ class _window:
             path = __name__.split(".")  # poss a package path
             for mod in path[1:]:  # follow path to end
                 mymod = getattr(mymod, mod)  # only have leftmost
-            mydir = os.path.dirname(mymod.__file__)
-            myicon = os.path.join(mydir, self.iconmine)  # use myicon, not tk
-            if os.path.exists(myicon):
+            mydir = Path(mymod.__file__)
+            myicon = mydir.parent / self.iconmine  # use myicon, not tk
+            if myicon.exists:
                 iconfile = myicon
         _window.foundicon = iconfile  # don't search again
         return iconfile
