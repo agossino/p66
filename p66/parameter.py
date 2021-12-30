@@ -1,7 +1,10 @@
 import configparser
+import logging
 import json
 import pathlib
 from typing import Dict, Any, Tuple, Callable
+
+LOGGER = logging.getLogger("p66.parameter")
 
 
 class ParameterException(Exception):
@@ -28,15 +31,16 @@ class Parameter:
         home_path = pathlib.Path.home()
 
         files = (
-            str(file_path),
-            str(script_path.joinpath(file_path.name)),
-            str(home_path.joinpath(file_path.name)),
+            file_path,
+            script_path / file_path.name,
+            home_path / file_path.name,
         )
 
-        try:
-            self._conf_ini.read(files)
-        except configparser.Error:
-            raise ParameterException("Invalid Parameter")
+        for file in files:
+            self._conf_ini.read(file)
+            if self._conf_ini.sections():
+                LOGGER.debug("Configuration file read: %s", file)
+                break
 
         for section in self._conf_ini.sections():
             self._para.update({section: {}})

@@ -18,7 +18,7 @@ _ = set_i18n().gettext
 EXAM_PDF_FILE = "Exam.pdf"
 CHECKER_PDF_FILE = "Checker.pdf"
 
-APP_NAME = Path(__file__).stem
+APP_NAME = "p66"
 LOGGER = logging.getLogger(APP_NAME)
 LOGGER.setLevel(logging.DEBUG)
 fh = logging.FileHandler(APP_NAME + ".log")
@@ -40,7 +40,7 @@ def main():
     c.mainloop()
 
 
-def load_parameters(app_conf_file: Path) -> Parameters:
+def load_parameters(app_conf_file: Path) -> Dict[str, Any]:
     integer_options = ("n_copies",)
     boolean_options = ("questions_shuffle", "answers_shuffle")
 
@@ -137,6 +137,8 @@ multi choice questions, from a Comma Separated Value file."""
         pdf_exam_parameters = self.parameters.get("pdf_exam", {})
         pdf_checker_parameter = self.parameters.get("pdf_checker", {})
         csv_parameters = self.parameters.get("DictReader", {})
+
+        LOGGER.debug("Parameter read: %s", self.parameters)
 
         sequence = exam_parameters.get("load_sequence")
         exam.load_sequence = () if sequence is None else sequence.split(",")
