@@ -18,7 +18,7 @@ _ = set_i18n().gettext
 EXAM_PDF_FILE = "Exam.pdf"
 CHECKER_PDF_FILE = "Checker.pdf"
 
-APP_NAME = Path(__file__).stem
+APP_NAME = "p66"
 LOGGER = logging.getLogger(APP_NAME)
 LOGGER.setLevel(logging.DEBUG)
 fh = logging.FileHandler(APP_NAME + ".log")
@@ -32,8 +32,7 @@ LOGGER.info(f"{APP_NAME} version {__version__} started")
 
 
 def main():
-    """Reads parameter and start loop.
-    """
+    """Reads parameter and start loop."""
     this_script_path = Path(__file__)
     locale = this_script_path.parent / "locale"
     gettext.bindtextdomain("exam2pdf", localedir=locale)
@@ -41,7 +40,7 @@ def main():
     c.mainloop()
 
 
-def load_parameters(app_conf_file: Path) -> Parameters:
+def load_parameters(app_conf_file: Path) -> Dict[str, Any]:
     integer_options = ("n_copies",)
     boolean_options = ("questions_shuffle", "answers_shuffle")
 
@@ -70,8 +69,7 @@ class ContentMix(MainWindow):
     """
 
     def __init__(self, app_conf_file: Path = Path("conf.ini")):
-        """Get application parameters and show the main window.
-        """
+        """Get application parameters and show the main window."""
         self.app_conf_file: Path = app_conf_file
         self._DictReader_default_param: Parameters = {}
         self.parameters: Parameters = load_parameters(app_conf_file)
@@ -139,6 +137,8 @@ multi choice questions, from a Comma Separated Value file."""
         pdf_exam_parameters = self.parameters.get("pdf_exam", {})
         pdf_checker_parameter = self.parameters.get("pdf_checker", {})
         csv_parameters = self.parameters.get("DictReader", {})
+
+        LOGGER.debug("Parameter read: %s", self.parameters)
 
         sequence = exam_parameters.get("load_sequence")
         exam.load_sequence = () if sequence is None else sequence.split(",")
@@ -211,8 +211,7 @@ multi choice questions, from a Comma Separated Value file."""
             self.infobox(_("Caution"), _("No parameter loaded!"))
 
     def show_version(self) -> None:
-        """Show application version
-        """
+        """Show application version"""
         version_label = _("Version")
         self.infobox(
             version_label,
@@ -222,8 +221,7 @@ multi choice questions, from a Comma Separated Value file."""
         )
 
     def show_handbook(self) -> None:
-        """Show handbook/how-to (long text).
-        """
+        """Show handbook/how-to (long text)."""
         help_file_name: str = "help.txt"
         script_path: Path = Path(__file__).resolve().parent
         try:
