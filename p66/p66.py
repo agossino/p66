@@ -222,10 +222,13 @@ multi choice questions, from a Comma Separated Value file."""
 
     def show_handbook(self) -> None:
         """Show handbook/how-to (long text)."""
-        help_file_name: str = "help.txt"
+        help_file_name: Path = Path("help.txt")
         script_path: Path = Path(__file__).resolve().parent
+        help_files = (help_file_name, script_path / help_file_name)
         try:
-            self.handbook(str(script_path.joinpath(help_file_name)))
+            for file in help_files:
+                if file.exists():
+                    self.handbook(file)
         except Exception as err:
             LOGGER.critical("Handbook opening failed: %s", err)
             self.errorbox(err)
