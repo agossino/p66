@@ -94,7 +94,7 @@ class GuiMixin:
         # TODO add Abort button
         win.grab_set()
         win.focus_set()  # go modal: mouse grab, keyboard focus, wait
-        win.attributes('-topmost', True)
+        win.attributes("-topmost", True)
         win.wait_window()  # wait till destroy; else returns now
         return Path(file_selection.get()), Path(folder_selection.get())
 
@@ -114,7 +114,7 @@ class GuiMixin:
         # TODO add Abort button
         win.grab_set()
         win.focus_set()  # go modal: mouse grab, keyboard focus, wait
-        win.attributes('-topmost', True)
+        win.attributes("-topmost", True)
         win.wait_window()  # wait till destroy; else returns now
         return Path(file_selection.get())
 
