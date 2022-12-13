@@ -48,7 +48,7 @@ coverage.xml
 .pytest_cache/
 
 # Translations
-*.mo
+#*.mo
 *.pot
 
 # Django stuff:
@@ -111,7 +111,7 @@ share/
 lib64
 
 # others files/dir
-examples/
+Database/
 
 # mypy
 .mypy_cache/
